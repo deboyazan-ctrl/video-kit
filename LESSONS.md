@@ -24,11 +24,14 @@ most cost a day, and several were found by the client rather than by us.
 - [A line set to the full width of the crop cannot be patched](#a-line-set-to-the-full-width-of-the-crop-cannot-be-patched) — *Image models*
 - [Check the spelling every round](#check-the-spelling-every-round) — *Image models*
 - [Not every fix needs a round](#not-every-fix-needs-a-round) — *Image models*
+- [The model and font hosts are refused (403 from the egress proxy) so transcription cannot start](#the-model-and-font-hosts-are-refused-403-from-the-egress-pro) — *Working*
+- [A still-plus-audio build with -loop 1 and -shortest runs for minutes and the file keeps growing](#a-still-plus-audio-build-with--loop-1-and--shortest-runs-for) — *Working*
 - [A git checkout or merge makes render_chain re-render everything](#a-git-checkout-or-merge-makes-renderchain-re-render-everythi) — *Working*
 - [Verify every render's frame count before anything reads it](#verify-every-renders-frame-count-before-anything-reads-it) — *Working*
 - [Two guards with different thresholds will eventually disagree](#two-guards-with-different-thresholds-will-eventually-disagre) — *Working*
 - [The picture is the judge, not the percentage](#the-picture-is-the-judge-not-the-percentage) — *Working*
 - [Carry an accepted edit across shots instead of regenerating it](#carry-an-accepted-edit-across-shots-instead-of-regenerating-) — *Working*
+- [A web-font build of an Arabic face draws boxes for some letters while the font passes a codepoint check](#a-web-font-build-of-an-arabic-face-draws-boxes-for-some-lett) — *Lyrics*
 
 <!-- index:end -->
 
@@ -138,6 +141,22 @@ new plate only for what is actually in the lettering.
 
 ## Working
 
+**The model and font hosts are refused (403 from the egress proxy) so transcription cannot start**  
+  Looks like: Time the lines by hand from the lyric sheet  
+  Settled by: The small CTranslate2 int8 model and five Arabic web fonts were all on a package registry the proxy allowed; the transcript it produced matched the client's lines phrase for phrase, with starts within 0.2 s of the RMS troughs  
+  Do: Before hand-timing, check the registries the proxy does allow for a packaged copy of the model and fonts. Verify the model's checksum, keep it under models/ (ignored), and feed the decoded wav as an array if the venv's PyAV rejects faster-whisper's open() kwargs  
+  Seen in: a lyric video from one still  
+  *2026-11-16*
+
+
+**A still-plus-audio build with -loop 1 and -shortest runs for minutes and the file keeps growing**  
+  Looks like: The slow preset is just slow on a tall frame  
+  Settled by: 528 frames at 1080x1920 should take well under a minute; the run passed 5 minutes and 26 MB, so -shortest was not stopping the looped image  
+  Do: Pin the output with -t equal to the audio span instead of relying on -shortest, then verify the frame count (528 at 30 fps for 17.6 s)  
+  Seen in: a lyric video from one still  
+  *2026-11-16*
+
+
 **A git checkout or merge makes render_chain re-render everything**  
   Looks like: Something in the recipes changed and the outputs are stale  
   Settled by: Compare the recipe's mtime against the render's - git rewrites file times on checkout, so every recipe looks newer than its output even when its contents are identical  
@@ -164,3 +183,12 @@ card appears in two shots; `align_cards.py --replace` moved the approved plate
 into the second one and kept them identical. Replacing a region needs far less
 precision than differencing it, because the old content is buried rather than
 cancelled - but it still needs an accurate track.
+
+## Lyrics
+
+**A web-font build of an Arabic face draws boxes for some letters while the font passes a codepoint check**  
+  Looks like: The text has a stray character, or libass is not shaping Arabic  
+  Settled by: Every codepoint in the lines was in the font's cmap, yet three of five fonts fetched as web subsets (woff2 converted to ttf) drew boxes exactly where a GSUB rule lands - lam-alef, hamza forms, some joins. Two full builds of other faces drew every letter from the same ASS file  
+  Do: Render one test frame with the actual lines in every candidate font before choosing, and look at it. A cmap check does not catch a subset whose GSUB points at glyphs that were stripped  
+  Seen in: a lyric video from one still  
+  *2026-11-16*
