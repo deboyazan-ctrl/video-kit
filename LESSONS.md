@@ -11,6 +11,7 @@ most cost a day, and several were found by the client rather than by us.
 - [Correlation does not prove geometry](#correlation-does-not-prove-geometry) — *Measuring*
 - [A residual in levels is not a geometry test](#a-residual-in-levels-is-not-a-geometry-test) — *Measuring*
 - [A registration number without its correlation beside it means nothing](#a-registration-number-without-its-correlation-beside-it-mean) — *Measuring*
+- [Lifting a figure off the ground in a still leaves ghost legs, or a smear, or a stranger copied into the gap](#lifting-a-figure-off-the-ground-in-a-still-leaves-ghost-legs) — *Patching*
 - [Deleting text leaves a BRIGHT ghost; replacing it usually does not](#deleting-text-leaves-a-bright-ghost-replacing-it-usually-doe) — *Patching*
 - [Subtraction is only exact on the reference frame](#subtraction-is-only-exact-on-the-reference-frame) — *Patching*
 - [A blur removes detail, not a brightness offset](#a-blur-removes-detail-not-a-brightness-offset) — *Patching*
@@ -24,6 +25,7 @@ most cost a day, and several were found by the client rather than by us.
 - [A line set to the full width of the crop cannot be patched](#a-line-set-to-the-full-width-of-the-crop-cannot-be-patched) — *Image models*
 - [Check the spelling every round](#check-the-spelling-every-round) — *Image models*
 - [Not every fix needs a round](#not-every-fix-needs-a-round) — *Image models*
+- [A render has an audio track and plays silent](#a-render-has-an-audio-track-and-plays-silent) — *Working*
 - [The model and font hosts are refused (403 from the egress proxy) so transcription cannot start](#the-model-and-font-hosts-are-refused-403-from-the-egress-pro) — *Working*
 - [A still-plus-audio build with -loop 1 and -shortest runs for minutes and the file keeps growing](#a-still-plus-audio-build-with--loop-1-and--shortest-runs-for) — *Working*
 - [A git checkout or merge makes render_chain re-render everything](#a-git-checkout-or-merge-makes-renderchain-re-render-everythi) — *Working*
@@ -32,6 +34,8 @@ most cost a day, and several were found by the client rather than by us.
 - [The picture is the judge, not the percentage](#the-picture-is-the-judge-not-the-percentage) — *Working*
 - [Carry an accepted edit across shots instead of regenerating it](#carry-an-accepted-edit-across-shots-instead-of-regenerating-) — *Working*
 - [A web-font build of an Arabic face draws boxes for some letters while the font passes a codepoint check](#a-web-font-build-of-an-arabic-face-draws-boxes-for-some-lett) — *Lyrics*
+- [The reference's ending is read as fast clips when it is a run of still frames, or the other way round](#the-references-ending-is-read-as-fast-clips-when-it-is-a-run) — *Cutting to a reference*
+- [Every proxy of a reference-matched cut comes back with a structural note (too slow, repeats, wrong moment) and none of them lands](#every-proxy-of-a-reference-matched-cut-comes-back-with-a-str) — *Cutting to a reference*
 
 <!-- index:end -->
 
@@ -67,6 +71,14 @@ background and measuring noise. Three boxes, and discard the ones that do not
 correlate.
 
 ## Patching
+
+**Lifting a figure off the ground in a still leaves ghost legs, or a smear, or a stranger copied into the gap**  
+  Looks like: GrabCut with a box around the figure will find the figure  
+  Settled by: GrabCut dropped the bare legs against sand on every try (skin and sand are the same colour) and once took the whole sea. A mask from clothing darkness plus a skin-colour test got the full figure; filling the gap by cloning the same rows sideways pulled a swimmer into it; a second frame of the same take, aligned on the sand by phase correlation (response 0.77, shift 8 and 26 px), filled it cleanly  
+  Do: Mask by colour classes you can name, not by a box. Fill from another frame of the same take aligned on something static, not from neighbouring pixels. Check the fill on its own before compositing  
+  Seen in: a reel cut to match a reference, dropped  
+  *2026-11-16*
+
 
 **Deleting text leaves a BRIGHT ghost; replacing it usually does not.** Where
 new ink covers old, a small error is hidden. Where text is removed outright -
@@ -141,6 +153,14 @@ new plate only for what is actually in the lettering.
 
 ## Working
 
+**A render has an audio track and plays silent**  
+  Looks like: The song file or the mux is broken  
+  Settled by: volumedetect: mean -91 dB on the render, -17 dB on the base and the song. With 'audio: keep' the executor reads sound from the first kept segment's start in the base, and that segment sat at 15.8 s, past the end of a 12.9 s song  
+  Do: When the base carries a song for 'audio: keep', the first kept piece starts at base t=0. Run volumedetect on every proxy; it costs two seconds  
+  Seen in: a reel cut to match a reference, dropped  
+  *2026-11-16*
+
+
 **The model and font hosts are refused (403 from the egress proxy) so transcription cannot start**  
   Looks like: Time the lines by hand from the lyric sheet  
   Settled by: The small CTranslate2 int8 model and five Arabic web fonts were all on a package registry the proxy allowed; the transcript it produced matched the client's lines phrase for phrase, with starts within 0.2 s of the RMS troughs  
@@ -191,4 +211,21 @@ cancelled - but it still needs an accurate track.
   Settled by: Every codepoint in the lines was in the font's cmap, yet three of five fonts fetched as web subsets (woff2 converted to ttf) drew boxes exactly where a GSUB rule lands - lam-alef, hamza forms, some joins. Two full builds of other faces drew every letter from the same ASS file  
   Do: Render one test frame with the actual lines in every candidate font before choosing, and look at it. A cmap check does not catch a subset whose GSUB points at glyphs that were stripped  
   Seen in: a lyric video from one still  
+  *2026-11-16*
+
+## Cutting to a reference
+
+**The reference's ending is read as fast clips when it is a run of still frames, or the other way round**  
+  Looks like: Frames pulled every half second look like short clips, so they are cut as clips  
+  Settled by: Eight end frames of the reference each showed the subject airborne in a different pose at the cut times 9.30, 9.77, 10.20, 10.57, 11.03, 11.50, 11.90, 12.30 s; with cuts 0.4 s apart a half-second sampling cannot tell a held frame from motion. One sentence from the client settled it  
+  Do: Sample the reference at its own cut rate or faster, and describe the structure back to the client in one line per part, with the lyric words each part starts and ends on, before cutting anything  
+  Seen in: a reel cut to match a reference, dropped  
+  *2026-11-16*
+
+
+**Every proxy of a reference-matched cut comes back with a structural note (too slow, repeats, wrong moment) and none of them lands**  
+  Looks like: The client is changing their mind, or the edit choices are wrong  
+  Settled by: The reference's first act was 9.3 s of one continuous in-place performance; the two takes held about 2.0 s of airborne and kick moments and 5 s of anything that was not walking. The gap was 4:1 before the first cut was made  
+  Do: Before the first proxy, write the reference as a list of parts with durations, and beside each part the seconds of matching footage that exist. If a part is short by more than a fifth, say so then and ask for footage or a different structure. Nine proxies went by before that sum was written down  
+  Seen in: a reel cut to match a reference, dropped  
   *2026-11-16*
