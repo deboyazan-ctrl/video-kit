@@ -11,6 +11,7 @@ most cost a day, and several were found by the client rather than by us.
 - [Correlation does not prove geometry](#correlation-does-not-prove-geometry) — *Measuring*
 - [A residual in levels is not a geometry test](#a-residual-in-levels-is-not-a-geometry-test) — *Measuring*
 - [A registration number without its correlation beside it means nothing](#a-registration-number-without-its-correlation-beside-it-mean) — *Measuring*
+- [A claimed 'black and white' section is actually black and white when asked for, but something about it still feels off next to a reference clip's own black and white](#a-claimed-black-and-white-section-is-actually-black-and-whit) — *Patching*
 - [Lifting a figure off the ground in a still leaves ghost legs, or a smear, or a stranger copied into the gap](#lifting-a-figure-off-the-ground-in-a-still-leaves-ghost-legs) — *Patching*
 - [Deleting text leaves a BRIGHT ghost; replacing it usually does not](#deleting-text-leaves-a-bright-ghost-replacing-it-usually-doe) — *Patching*
 - [Subtraction is only exact on the reference frame](#subtraction-is-only-exact-on-the-reference-frame) — *Patching*
@@ -25,6 +26,9 @@ most cost a day, and several were found by the client rather than by us.
 - [A line set to the full width of the crop cannot be patched](#a-line-set-to-the-full-width-of-the-crop-cannot-be-patched) — *Image models*
 - [Check the spelling every round](#check-the-spelling-every-round) — *Image models*
 - [Not every fix needs a round](#not-every-fix-needs-a-round) — *Image models*
+- [A remux with -c:v copy -c:a copy -shortest comes out a few frames shorter than the video actually is](#a-remux-with--cv-copy--ca-copy--shortest-comes-out-a-few-fra) — *Working*
+- [An ffmpeg command meant to pad an MP3's audio with silence fails while trying to encode video at some odd resolution, or an apad without a limit runs until the disk fills up](#an-ffmpeg-command-meant-to-pad-an-mp3s-audio-with-silence-fa) — *Working*
+- [A render freezes solid for a long stretch (more than a second), not the brief stutter plain slow motion gives](#a-render-freezes-solid-for-a-long-stretch-more-than-a-second) — *Working*
 - [A render has an audio track and plays silent](#a-render-has-an-audio-track-and-plays-silent) — *Working*
 - [The model and font hosts are refused (403 from the egress proxy) so transcription cannot start](#the-model-and-font-hosts-are-refused-403-from-the-egress-pro) — *Working*
 - [A still-plus-audio build with -loop 1 and -shortest runs for minutes and the file keeps growing](#a-still-plus-audio-build-with--loop-1-and--shortest-runs-for) — *Working*
@@ -71,6 +75,14 @@ background and measuring noise. Three boxes, and discard the ones that do not
 correlate.
 
 ## Patching
+
+**A claimed 'black and white' section is actually black and white when asked for, but something about it still feels off next to a reference clip's own black and white**  
+  Looks like: The two clips just have different footage, lighting or cameras - nothing to measure  
+  Settled by: Per-frame R/luma, G/luma, B/luma in the reference's own 'B&W' blocks came out to 1.015 / 0.996 / 0.978 - not 1.000/1.000/1.000 - and the SAME ratio held across four separate B&W blocks in the same clip. A plain desaturate (hue=s=0, or any R=G=B conversion) throws this away  
+  Do: Before matching a 'black and white' look, measure the channel-to-luma ratios of a few of its own frames. A flat 1:1:1 confirms neutral; anything else is a deliberate tone (warm/cool) that a neutral desaturate will not reproduce, however close it looks at a glance  
+  Seen in: a reel with a beat-synced colour flash and slow motion  
+  *2026-11-28*
+
 
 **Lifting a figure off the ground in a still leaves ghost legs, or a smear, or a stranger copied into the gap**  
   Looks like: GrabCut with a box around the figure will find the figure  
@@ -152,6 +164,30 @@ can be erased. A plate that is geometrically wrong can be realigned. Ask for a
 new plate only for what is actually in the lettering.
 
 ## Working
+
+**A remux with -c:v copy -c:a copy -shortest comes out a few frames shorter than the video actually is**  
+  Looks like: The source video itself was a few frames short  
+  Settled by: The video was 319 frames before this remux and 315 after, for an audio stream only 0.00034 s shorter than the video - nowhere near enough to explain 4 dropped frames (133 ms)  
+  Do: Don't cut a stream-copied remux to length with -shortest. Compute the exact frame-accurate duration and pass it as -t instead; it kept all 319 frames  
+  Seen in: a reel with a beat-synced colour flash and slow motion  
+  *2026-11-28*
+
+
+**An ffmpeg command meant to pad an MP3's audio with silence fails while trying to encode video at some odd resolution, or an apad without a limit runs until the disk fills up**  
+  Looks like: The audio filter itself is broken, or the disk is just too small for this job  
+  Settled by: Two separate failures from the same root causes: (1) apad with no 'whole_dur'/'pad_dur' bound, combined with -shortest inside a filter_complex, kept padding past where -shortest should have cut it off and filled the disk before it ever got there; (2) running an audio-only apad command against an MP3 that carries embedded cover art (an mjpeg video stream) made ffmpeg try to transcode that image as video and fail on its odd dimensions  
+  Do: Always give apad an explicit whole_dur (or pad_dur) - never rely on -shortest to stop an open-ended filter. Always add -vn to an audio-only ffmpeg command on a file that might carry embedded art  
+  Seen in: a reel with a beat-synced colour flash and slow motion  
+  *2026-11-28*
+
+
+**A render freezes solid for a long stretch (more than a second), not the brief stutter plain slow motion gives**  
+  Looks like: The slow-motion factor is too extreme, or the source footage itself has a frozen moment  
+  Settled by: Frame-by-frame pixel diff showed 0.000 difference for 1.83 s straight (55 identical frames) - far longer than either of the two 0.3-1.0 s slow-motion windows that were the only intended source of any stutter. Rebuilding the same effect as ONE video stream (colour and speed changes baked in together, nothing overlaid) brought the longest frozen run down to 0.13 s, matching natural stillness  
+  Do: Never overlay a separately pre-rendered plate onto a stream that is ALSO being retimed (cut/speed) in the same EDL, even if both are put through matching speed operations in separate passes - they can still drift out of frame-sync once concat and overlay interact. Bake every per-range effect (colour, speed, both together) into one continuous asset before it ever reaches a cut/speed/overlay operation  
+  Seen in: a reel with a beat-synced colour flash and slow motion  
+  *2026-11-28*
+
 
 **A render has an audio track and plays silent**  
   Looks like: The song file or the mux is broken  
