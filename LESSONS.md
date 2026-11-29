@@ -10,6 +10,7 @@ most cost a day, and several were found by the client rather than by us.
 - [A dissolve curve that never reaches 1 has not measured a dissolve](#a-dissolve-curve-that-never-reaches-1-has-not-measured-a-dis) — *Measuring*
 - [Correlation does not prove geometry](#correlation-does-not-prove-geometry) — *Measuring*
 - [A residual in levels is not a geometry test](#a-residual-in-levels-is-not-a-geometry-test) — *Measuring*
+- [Any correction measured against the reference frame must return 1.000 at the reference frame](#any-correction-measured-against-the-reference-frame-must-ret) — *Measuring*
 - [A registration number without its correlation beside it means nothing](#a-registration-number-without-its-correlation-beside-it-mean) — *Measuring*
 - [A claimed 'black and white' section is actually black and white when asked for, but something about it still feels off next to a reference clip's own black and white](#a-claimed-black-and-white-section-is-actually-black-and-whit) — *Patching*
 - [Lifting a figure off the ground in a still leaves ghost legs, or a smear, or a stranger copied into the gap](#lifting-a-figure-off-the-ground-in-a-still-leaves-ghost-legs) — *Patching*
@@ -21,11 +22,13 @@ most cost a day, and several were found by the client rather than by us.
 - [A mask grown after it is clipped to its box reaches past the box](#a-mask-grown-after-it-is-clipped-to-its-box-reaches-past-the) — *Patching*
 - ["Hugging the strokes" can quietly be a rectangle](#hugging-the-strokes-can-quietly-be-a-rectangle) — *Patching*
 - [One homography does not fit a sheet that bends](#one-homography-does-not-fit-a-sheet-that-bends) — *Patching*
+- [A scorer that rejects out-of-frame samples will shear the quad instead of moving it](#a-scorer-that-rejects-out-of-frame-samples-will-shear-the-qu) — *Patching*
 - [Given a whole frame it re-typesets; given a tight crop it reproduces](#given-a-whole-frame-it-re-typesets-given-a-tight-crop-it-rep) — *Image models*
 - [It will not stay inside the frame unless told, and often not then](#it-will-not-stay-inside-the-frame-unless-told-and-often-not-) — *Image models*
 - [A line set to the full width of the crop cannot be patched](#a-line-set-to-the-full-width-of-the-crop-cannot-be-patched) — *Image models*
 - [Check the spelling every round](#check-the-spelling-every-round) — *Image models*
 - [Not every fix needs a round](#not-every-fix-needs-a-round) — *Image models*
+- [The lessons index has fewer rows than the file has entries, and nothing says so](#the-lessons-index-has-fewer-rows-than-the-file-has-entries-a) — *Working*
 - [A remux with -c:v copy -c:a copy -shortest comes out a few frames shorter than the video actually is](#a-remux-with--cv-copy--ca-copy--shortest-comes-out-a-few-fra) — *Working*
 - [An ffmpeg command meant to pad an MP3's audio with silence fails while trying to encode video at some odd resolution, or an apad without a limit runs until the disk fills up](#an-ffmpeg-command-meant-to-pad-an-mp3s-audio-with-silence-fa) — *Working*
 - [A render freezes solid for a long stretch (more than a second), not the brief stutter plain slow motion gives](#a-render-freezes-solid-for-a-long-stretch-more-than-a-second) — *Working*
@@ -164,6 +167,14 @@ can be erased. A plate that is geometrically wrong can be realigned. Ask for a
 new plate only for what is actually in the lettering.
 
 ## Working
+
+**The lessons index has fewer rows than the file has entries, and nothing says so**  
+  Looks like: The index is complete - the script rebuilt it and printed a count  
+  Settled by: 35 entries in the file against 33 in the index. The two missing ones were written as prose, so their bold title opened on one line and closed on the next, and a line-by-line parser never saw them. The count printed was of what the parser found, so it agreed with itself through thirteen rebuilds  
+  Do: Count the source, not the parser's output, and exit non-zero when they differ. Any index, manifest or summary built by scanning should be checked against the thing it claims to summarise  
+  Seen in: video-editing-kit, applying three sets of lessons from mobile sessions  
+  *2026-11-29*
+
 
 **A remux with -c:v copy -c:a copy -shortest comes out a few frames shorter than the video actually is**  
   Looks like: The source video itself was a few frames short  

@@ -36,16 +36,30 @@ def slug(text):
 
 
 def build_index(body):
-    """One line per lesson, by symptom - that is what you search on."""
+    """One line per lesson, by symptom - that is what you search on.
+
+    Scanned over the whole text rather than line by line, because an entry
+    written as prose can open its bold title on one line and close it on the
+    next. Two of the most useful lessons in here - the one about a correction
+    having to read 1.000 at its own reference frame, and the one about a
+    scorer shearing a quad rather than moving it - were invisible in the index
+    for exactly that reason, which is the one place a reader looks first.
+    """
     rows = []
     section = None
-    for line in body.splitlines():
-        if line.startswith("## "):
-            section = line[3:].strip()
-        m = re.match(r"\*\*(.+?)\*\*", line.strip())
-        if m and section:
-            sym = m.group(1).rstrip(".")
-            rows.append(f"- [{sym}](#{slug(sym)}) — *{section}*")
+    # DOTALL is needed for the title, which may wrap, and must NOT reach the
+    # section heading: with it, "^## (.+)$" swallows the rest of the file in
+    # one match and the index comes out empty.
+    pattern = re.compile(r"^## (?P<sec>[^\n]+)$|^\*\*(?P<sym>.+?)\*\*",
+                         re.M | re.S)
+    for m in pattern.finditer(body):
+        if m.group("sec"):
+            section = m.group("sec").strip()
+            continue
+        if not section:
+            continue
+        sym = " ".join(m.group("sym").split()).rstrip(".")
+        rows.append(f"- [{sym}](#{slug(sym)}) — *{section}*")
     return "\n".join(rows)
 
 
@@ -102,7 +116,17 @@ def main():
         text = "\n".join(lines[:cut]) + f"\n{block}\n\n" + "\n".join(lines[cut:])
 
     LESSONS.write_text(text)
-    print(f"index rebuilt: {len(index.splitlines())} lessons")
+
+    # Count what is in the file, not what the index found. Reporting its own
+    # output back as a total is how two lessons stayed invisible through
+    # thirteen rebuilds: it said "22 lessons" and meant "22 I could see".
+    found = len(index.splitlines()) if index else 0
+    present = len(re.findall(r"^\*\*", body, re.M))
+    print(f"index rebuilt: {found} lessons")
+    if found != present:
+        print(f"  !! {present} entries are in the file and {found} reached the "
+              f"index - {present - found} will not be found by anyone looking")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
