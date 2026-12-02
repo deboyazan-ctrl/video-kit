@@ -23,6 +23,7 @@ most cost a day, and several were found by the client rather than by us.
 - ["Hugging the strokes" can quietly be a rectangle](#hugging-the-strokes-can-quietly-be-a-rectangle) — *Patching*
 - [One homography does not fit a sheet that bends](#one-homography-does-not-fit-a-sheet-that-bends) — *Patching*
 - [A scorer that rejects out-of-frame samples will shear the quad instead of moving it](#a-scorer-that-rejects-out-of-frame-samples-will-shear-the-qu) — *Patching*
+- [The client says a caption is 'written backwards' after a round that only changed spelling, and the next round that only removed motion does not satisfy them either](#the-client-says-a-caption-is-written-backwards-after-a-round) — *Image models*
 - [Given a whole frame it re-typesets; given a tight crop it reproduces](#given-a-whole-frame-it-re-typesets-given-a-tight-crop-it-rep) — *Image models*
 - [It will not stay inside the frame unless told, and often not then](#it-will-not-stay-inside-the-frame-unless-told-and-often-not-) — *Image models*
 - [A line set to the full width of the crop cannot be patched](#a-line-set-to-the-full-width-of-the-crop-cannot-be-patched) — *Image models*
@@ -40,6 +41,7 @@ most cost a day, and several were found by the client rather than by us.
 - [Two guards with different thresholds will eventually disagree](#two-guards-with-different-thresholds-will-eventually-disagre) — *Working*
 - [The picture is the judge, not the percentage](#the-picture-is-the-judge-not-the-percentage) — *Working*
 - [Carry an accepted edit across shots instead of regenerating it](#carry-an-accepted-edit-across-shots-instead-of-regenerating-) — *Working*
+- [One caption line out of several reads as scrambled letters, while every other line in the same file renders perfectly](#one-caption-line-out-of-several-reads-as-scrambled-letters-w) — *Lyrics*
 - [A web-font build of an Arabic face draws boxes for some letters while the font passes a codepoint check](#a-web-font-build-of-an-arabic-face-draws-boxes-for-some-lett) — *Lyrics*
 - [The reference's ending is read as fast clips when it is a run of still frames, or the other way round](#the-references-ending-is-read-as-fast-clips-when-it-is-a-run) — *Cutting to a reference*
 - [Every proxy of a reference-matched cut comes back with a structural note (too slow, repeats, wrong moment) and none of them lands](#every-proxy-of-a-reference-matched-cut-comes-back-with-a-str) — *Cutting to a reference*
@@ -141,6 +143,14 @@ moving it.** Where the surface runs off the edge of the picture, score on the
 samples that do land inside. This was worth 9 px.
 
 ## Image models
+
+**The client says a caption is 'written backwards' after a round that only changed spelling, and the next round that only removed motion does not satisfy them either**  
+  Looks like: They mean the words are in the wrong order, or still want less motion  
+  Settled by: The actual fault was one line's letters rendering scrambled (a Spacing bug, not an ordering or motion problem) - seeing it broken on the one line they noticed first reads as 'the whole thing is backwards' and 'nothing changed', because the obvious-looking wrong line overshadows everything that was actually fixed  
+  Do: When feedback keeps repeating after a fix that should have addressed it, re-open and zoom into the exact frame and line they are pointing at before changing anything else - a single visibly broken line can make an otherwise-correct batch read as entirely untouched  
+  Seen in: a slow-motion romantic reel with eight lyric cues  
+  *2026-12-02*
+
 
 **Given a whole frame it re-typesets; given a tight crop it reproduces.** But a
 crop that is all paper with no edge in it reads as a photograph of a card, and
@@ -252,6 +262,14 @@ precision than differencing it, because the old content is buried rather than
 cancelled - but it still needs an accurate track.
 
 ## Lyrics
+
+**One caption line out of several reads as scrambled letters, while every other line in the same file renders perfectly**  
+  Looks like: The text itself has a typo, or the font is missing a glyph for that specific word  
+  Settled by: The broken line's raw .ass text was checked byte by byte and was perfectly correct logical-order Arabic. Isolated in a one-line test file, it rendered fine at Spacing=0 and scrambled at Spacing=1, with no other change - same font, same text, same alignment  
+  Do: Never set a non-zero ASS Spacing value on a style used for Arabic (or any complex-shaped RTL) text with this libass/HarfBuzz build - it reorders the shaped glyphs. Leave it at 0 and adjust the look some other way (fontsize, Outline, a wider MarginL/R)  
+  Seen in: a slow-motion romantic reel with eight lyric cues  
+  *2026-12-02*
+
 
 **A web-font build of an Arabic face draws boxes for some letters while the font passes a codepoint check**  
   Looks like: The text has a stray character, or libass is not shaping Arabic  
