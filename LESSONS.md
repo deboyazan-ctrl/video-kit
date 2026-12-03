@@ -29,6 +29,7 @@ most cost a day, and several were found by the client rather than by us.
 - [A line set to the full width of the crop cannot be patched](#a-line-set-to-the-full-width-of-the-crop-cannot-be-patched) — *Image models*
 - [Check the spelling every round](#check-the-spelling-every-round) — *Image models*
 - [Not every fix needs a round](#not-every-fix-needs-a-round) — *Image models*
+- [A clip reports many shots of suspiciously equal length, and the cut rate drives a decision](#a-clip-reports-many-shots-of-suspiciously-equal-length-and-t) — *Working*
 - [The lessons index has fewer rows than the file has entries, and nothing says so](#the-lessons-index-has-fewer-rows-than-the-file-has-entries-a) — *Working*
 - [A remux with -c:v copy -c:a copy -shortest comes out a few frames shorter than the video actually is](#a-remux-with--cv-copy--ca-copy--shortest-comes-out-a-few-fra) — *Working*
 - [An ffmpeg command meant to pad an MP3's audio with silence fails while trying to encode video at some odd resolution, or an apad without a limit runs until the disk fills up](#an-ffmpeg-command-meant-to-pad-an-mp3s-audio-with-silence-fa) — *Working*
@@ -177,6 +178,14 @@ can be erased. A plate that is geometrically wrong can be realigned. Ask for a
 new plate only for what is actually in the lettering.
 
 ## Working
+
+**A clip reports many shots of suspiciously equal length, and the cut rate drives a decision**  
+  Looks like: The footage is a montage cut on a steady rhythm  
+  Settled by: Eleven shots on a 25 s clip, nine of them 1.40 s to the frame, spread under 1 percent. Real cuts are never that even. The contact sheet showed one continuous drive through rain: the windscreen wiper was throwing the frame difference  
+  Do: Flag shot lengths whose spread is under about 8 percent as periodic motion, not editing, and look at the sheet before using any cut number. Anything cyclic in frame - a wiper, a strobe, a passing fence - does this  
+  Seen in: scene_brief.py, on a rain driving clip  
+  *2026-12-03*
+
 
 **The lessons index has fewer rows than the file has entries, and nothing says so**  
   Looks like: The index is complete - the script rebuilt it and printed a count  
