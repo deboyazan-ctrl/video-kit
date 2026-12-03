@@ -31,6 +31,12 @@ If that fails, you cannot burn subtitles with ffmpeg and you need
 transparent PNGs for `scripts/burn_lyrics.py` to overlay. If it succeeds, an
 ASS file through the `subtitles` filter is simpler and you can skip both.
 
+If you take that route with Arabic, leave `Spacing` at 0 in every style. A
+non-zero value reorders the shaped glyphs on at least one libass/HarfBuzz
+build - one line out of eight came out scrambled while the rest were perfect,
+and the .ass text was byte-for-byte correct. Change the look with fontsize,
+Outline or the margins instead.
+
 ## Fonts
 
 `render_lyrics.py` points at macOS system fonts:
